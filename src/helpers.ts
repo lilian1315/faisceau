@@ -43,26 +43,27 @@ export function untracked<T>(fn: () => T): T {
 }
 
 /**
- * Returns a promise that resolves when two values become strictly equal.
+ * Returns a promise that resolves when two values become equal.
  *
- * The values are compared using `unwrap` and strict equality (`===`).
+ * The values are compared using `unwrap` and `Object.is`, so `NaN` equals `NaN`
+ * while `0` and `-0` are considered different.
  *
  * @param a First value to compare.
  * @param b Second value to compare.
  *
- * @returns A promise that resolves when both values become strictly equal.
+ * @returns A promise that resolves when both values become equal.
  *
  * @throws {CannotBecomeEqualError} If both values are non-reactive and different,
  * as they can never become equal.
  */
 export function whenEqual<T>(a: MaybeReactive<T>, b: MaybeReactive<T>): Promise<void> {
-  if (a === b) {
+  if (Object.is(a, b)) {
     return Promise.resolve()
   } else if (!isReactive(a) && !isReactive(b)) {
     return Promise.reject(new CannotBecomeEqualError())
   }
 
-  return when(() => unwrap(a) === unwrap(b))
+  return when(() => Object.is(unwrap(a), unwrap(b)))
 }
 
 export class CannotBecomeEqualError extends Error {

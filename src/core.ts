@@ -424,7 +424,7 @@ class ComputedNode<T = any> implements Computed<T>, ReactiveNode {
     try {
       ++cycle
       const oldValue = this.value
-      return oldValue !== (this.value = this.getter(oldValue))
+      return !Object.is(oldValue, (this.value = this.getter(oldValue)))
     } finally {
       activeSub = prevSub
       this.flags &= ~ReactiveFlags.RecursedCheck
@@ -484,7 +484,7 @@ class SignalNode<T = any> implements Signal<T>, ReactiveNode {
 
   update() {
     this.flags = ReactiveFlags.Mutable
-    return this.currentValue !== (this.currentValue = this.pendingValue)
+    return !Object.is(this.currentValue, (this.currentValue = this.pendingValue))
   }
 }
 

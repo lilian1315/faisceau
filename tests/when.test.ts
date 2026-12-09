@@ -1,5 +1,5 @@
 import { it, expect, describe, vi } from 'vite-plus/test'
-import { CannotBecomeEqualError, signal, when, whenEqual } from '../src/index.ts'
+import { CannotBecomeEqualError, computed, effect, signal, when, whenEqual } from '../src/index.ts'
 import { sleep } from './utils.ts'
 
 describe('when', () => {
@@ -47,5 +47,47 @@ describe('whenEqual', () => {
     ready.set(true)
     await sleep(1)
     expect(promise).toHaveResolved()
+  })
+})
+
+describe('Object.is equality', () => {
+  it('should resolve whenEqual with NaN signals', async () => {
+    let left = signal(Number.NaN)
+    let right = signal(Number.NaN)
+
+    let promise = vi.fn(() => whenEqual(left, right))
+
+    void promise()
+    await sleep(1)
+    expect(promise).toHaveResolved()
+  })
+
+  it('should not retrigger effects when a signal is set to NaN again', () => {
+    let value = signal(Number.NaN)
+    let count = 0
+
+    effect(() => {
+      value.get()
+      ++count
+    })
+
+    expect(count).toBe(1)
+    value.set(Number.NaN)
+    expect(count).toBe(1)
+  })
+
+  it('should not retrigger effects when a computed returns NaN again', () => {
+    let base = signal(0)
+    let derived = computed(() => Number.NaN / base.get())
+    let count = 0
+
+    effect(() => {
+      derived.get()
+      ++count
+    })
+
+    expect(count).toBe(1)
+    base.set(1)
+    expect(count).toBe(1)
   })
 })

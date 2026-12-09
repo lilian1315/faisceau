@@ -133,7 +133,7 @@ ready.set(true)
 
 ## `whenEqual<T>(a: MayBeReactive<T>, b: MayBeReactive<T>): Promise<void>`
 
-Returns a promise that resolves when two values become strictly equal (===).
+Returns a promise that resolves when two values become equal, compared with `Object.is` (so `NaN` equals `NaN`).
 Works with reactive and non-reactive values. Throws CannotBecomeEqualError if both values are non-reactive and already different.
 
 Example:
